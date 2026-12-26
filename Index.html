@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d1d">
+<title>The Sorting Ceremony</title>
+<style>
+:root{--gold:#d9b76e;--cream:#f4ead4;--muted:#c4b99f;--night:#100d1d;--panel:rgba(24,19,37,.88)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 15%,#453451 0%,#21192f 42%,#100d1d 78%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(2px 2px at 20% 30%,#fff 45%,transparent 55%),radial-gradient(1px 1px at 70% 20%,#f5dca0 45%,transparent 55%),radial-gradient(1px 1px at 85% 65%,#fff 45%,transparent 55%),radial-gradient(2px 2px at 35% 80%,#f5dca0 45%,transparent 55%),radial-gradient(1px 1px at 55% 48%,#fff 45%,transparent 55%);background-size:370px 300px}
+.wrap{width:min(900px,92%);margin:auto;padding:42px 0 60px;position:relative}
+header{text-align:center;margin-bottom:28px}
+.eyebrow{color:var(--gold);letter-spacing:.28em;text-transform:uppercase;font:12px Arial,sans-serif}
+h1{font-size:clamp(2.3rem,7vw,4.8rem);font-weight:normal;line-height:1.02;margin:14px 0 10px;text-shadow:0 0 28px #c59b5c55}
+.subtitle{color:var(--muted);font-size:1.08rem;line-height:1.6;max-width:620px;margin:0 auto}
+.card{background:var(--panel);border:1px solid #b99b654f;border-radius:18px;padding:clamp(22px,5vw,44px);box-shadow:0 24px 80px #0008, inset 0 0 35px #d8b66b08;backdrop-filter:blur(8px)}
+.center{text-align:center}
+.hat{font-size:5rem;line-height:1.1;filter:drop-shadow(0 0 18px #d9b76e66);margin:8px 0 18px}
+h2{font-size:clamp(1.5rem,4vw,2.3rem);font-weight:normal;margin:0 0 14px}
+p{line-height:1.65;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.primary{border:1px solid var(--gold);background:linear-gradient(135deg,#9b713b,#d8b66c);color:#1b1420;padding:14px 28px;border-radius:999px;font-weight:bold;letter-spacing:.04em;margin-top:18px;box-shadow:0 8px 30px #d8b66c25;transition:.2s}
+.primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px #d8b66c45}
+.secondary{border:1px solid #8f7a59;background:transparent;color:var(--cream);padding:12px 22px;border-radius:999px;margin-top:18px}
+.hidden{display:none!important}
+.progress-row{display:flex;justify-content:space-between;color:var(--gold);font:12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.track{height:5px;background:#ffffff18;border-radius:10px;overflow:hidden;margin-bottom:30px}
+.fill{height:100%;width:10%;background:linear-gradient(90deg,#9d7443,#f0d18b);transition:width .35s}
+.question{font-size:clamp(1.4rem,4vw,2rem);line-height:1.35;margin-bottom:24px}
+.answers{display:grid;gap:12px}
+.answer{width:100%;text-align:left;color:var(--cream);background:#ffffff08;border:1px solid #b99b6547;border-radius:12px;padding:16px 18px;line-height:1.45;transition:.18s}
+.answer:hover,.answer:focus{border-color:var(--gold);background:#d9b76e17;outline:none;transform:translateX(3px)}
+.answer.selected{border-color:var(--gold);background:#d9b76e24}
+.result-crest{font-size:4.5rem;margin:8px}
+.result-name{font-size:clamp(2.5rem,8vw,4.4rem);margin:8px 0}
+.result-tag{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font:12px Arial,sans-serif}
+.result-copy{max-width:620px;margin:12px auto}
+.small{font:12px Arial,sans-serif;color:#9e927e;line-height:1.6;margin-top:28px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:560px){.wrap{padding-top:28px}.card{border-radius:14px}.answer{padding:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="eyebrow">A journey of character</div>
+  <h1>The Sorting Ceremony</h1>
+  <p class="subtitle">Beyond the great doors, an ancient hat waits to discover the qualities that make you who you are.</p>
+</header>
+
+<section id="welcome" class="card center">
+  <div class="hat" aria-hidden="true">♜</div>
+  <h2>Where do you truly belong?</h2>
+  <p>Ten questions. No right answers. Choose what feels most like you, and let the Sorting Hat make its judgement.</p>
+  <p>Take your time. The hat is listening.</p>
+  <button class="primary" id="begin">Begin the sorting</button>
+  <div class="small">An unofficial fan-made personality experience. Not affiliated with or endorsed by the Harry Potter rights holders.</div>
+</section>
+
+<section id="quiz" class="card hidden" aria-live="polite">
+  <div class="progress-row"><span id="stepLabel">Question 1 of 10</span><span id="percent">10%</span></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="actions"><button class="secondary hidden" id="back">Previous question</button></div>
+</section>
+
+<section id="result" class="card center hidden" aria-live="polite">
+  <div class="result-tag">The Sorting Hat has decided</div>
+  <div class="result-crest" id="crest"></div>
+  <h2 class="result-name" id="houseName"></h2>
+  <div class="result-tag" id="motto"></div>
+  <p class="result-copy" id="description"></p>
+  <p id="traits"></p>
+  <div class="actions">
+    <button class="primary" id="again">Take the quiz again</button>
+    <button class="secondary" id="share">Share my result</button>
+  </div>
+  <div class="small">This is a playful personality match based on your answers, not a fixed or scientific assessment.</div>
+</section>
+</main>
+<script>
+const questions = [
+ {q:"A difficult challenge stands between you and something important. What is your first instinct?",a:[
+  ["Face it directly, even if it frightens me.","G"],["Find the smartest route around it.","R"],["Make a careful plan that gives me an advantage.","S"],["Ask who might need help along the way.","H"]]},
+ {q:"You discover a hidden room in an old castle. What interests you most?",a:[
+  ["The mystery of how to get inside and explore it.","G"],["The books and forgotten knowledge it may contain.","R"],["The rare objects and opportunities hidden there.","S"],["Whether it could become a welcoming place for others.","H"]]},
+ {q:"A member of your group is being treated unfairly. What do you do?",a:[
+  ["Speak up immediately, even if it causes trouble.","G"],["Use facts and calm reasoning to challenge it.","R"],["Work out the most effective way to change the situation.","S"],["Stand beside them and make sure they are not alone.","H"]]},
+ {q:"Which achievement would mean the most to you?",a:[
+  ["Doing something difficult that once seemed impossible.","G"],["Discovering an idea that changes how people think.","R"],["Reaching an ambitious goal through persistence.","S"],["Building something that helps a whole community.","H"]]},
+ {q:"When making an important decision, what guides you most?",a:[
+  ["What I believe is right, even when it is risky.","G"],["Evidence, curiosity and careful thought.","R"],["Long-term consequences and the best strategy.","S"],["The effect it will have on people I care about.","H"]]},
+ {q:"You are given one free day in a vast magical library. Where do you go first?",a:[
+  ["To the section about daring quests and heroic deeds.","G"],["To obscure texts full of unanswered questions.","R"],["To books about influence, mastery and achievement.","S"],["To stories about friendship, craft and everyday wisdom.","H"]]},
+ {q:"Your team has lost an important competition. What is your response?",a:[
+  ["Rally everyone to try again with courage.","G"],["Study what went wrong and learn from it.","R"],["Rework the strategy and come back stronger.","S"],["Make sure everyone feels valued and included.","H"]]},
+ {q:"Which quality do you most admire in another person?",a:[
+  ["The courage to stand by their convictions.","G"],["An open mind and a hunger to understand.","R"],["The drive to turn plans into reality.","S"],["Reliability and kindness when it matters.","H"]]},
+ {q:"You find a powerful object that could benefit you, but keeping it would be unfair. What do you do?",a:[
+  ["Refuse to keep it, whatever the cost.","G"],["Investigate its purpose before deciding what is fair.","R"],["Consider how it could be used responsibly to achieve something worthwhile.","S"],["Make sure it goes where it can help the most people.","H"]]},
+ {q:"At the end of your time at the castle, what would you most want people to remember?",a:[
+  ["That I was brave when it mattered.","G"],["That I never stopped learning and questioning.","R"],["That I had the ambition to make things happen.","S"],["That people could always count on me.","H"]]}
+];
+const houses = {
+ G:{name:"Gryffindor",crest:"🦁",motto:"Courage · Bravery · Determination",desc:"You are drawn to courage, conviction and the willingness to act when something matters. You may feel fear, but you do not let it make every decision for you.",traits:"Your defining strengths: bravery, nerve, initiative and loyalty to your principles.",color:"#d9a441"},
+ R:{name:"Ravenclaw",crest:"🦅",motto:"Wisdom · Wit · Curiosity",desc:"You are guided by curiosity and independent thought. You value ideas, ask questions and enjoy discovering a clearer or more original way to understand the world.",traits:"Your defining strengths: insight, creativity, learning and intellectual independence.",color:"#8ca9d8"},
+ S:{name:"Slytherin",crest:"🐍",motto:"Ambition · Resourcefulness · Resolve",desc:"You are purposeful and resourceful. You think about possibilities, plan ahead and are willing to work steadily toward goals that matter to you.",traits:"Your defining strengths: ambition, adaptability, determination and strategic thinking.",color:"#82b89a"},
+ H:{name:"Hufflepuff",crest:"🦡",motto:"Loyalty · Fairness · Patience",desc:"You place great value on fairness, commitment and the people around you. You understand that meaningful achievements are often built through patience and dependable effort.",traits:"Your defining strengths: loyalty, fairness, patience and hard work.",color:"#e4c76e"}
+};
+let current=0, chosen=[];
+const $=id=>document.getElementById(id);
+function show(id){["welcome","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function render(){
+ const item=questions[current];
+ $("stepLabel").textContent=`Question ${current+1} of ${questions.length}`;
+ $("percent").textContent=`${(current+1)*10}%`;
+ $("progress").style.width=`${(current+1)*10}%`;
+ $("question").textContent=item.q;
+ $("answers").innerHTML="";
+ item.a.forEach(([label,house],i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=label;
+  if(chosen[current]===i)b.classList.add("selected");
+  b.addEventListener("click",()=>{chosen[current]=i; if(current<questions.length-1){current++;render()}else finish()});
+  $("answers").appendChild(b);
+ });
+ $("back").classList.toggle("hidden",current===0);
+}
+function finish(){
+ const scores={G:0,R:0,S:0,H:0};
+ chosen.forEach((answer,index)=>{scores[questions[index].a[answer][1]]++});
+ const top=Math.max(...Object.values(scores));
+ const winners=Object.keys(scores).filter(k=>scores[k]===top);
+ // Resolve ties using the most recent answer among the tied houses.
+ let winner=winners[0];
+ if(winners.length>1){
+  for(let i=chosen.length-1;i>=0;i--){const h=questions[i].a[chosen[i]][1];if(winners.includes(h)){winner=h;break}}
+ }
+ const h=houses[winner];
+ $("crest").textContent=h.crest;
+ $("houseName").textContent=h.name;
+ $("houseName").style.color=h.color;
+ $("motto").textContent=h.motto;
+ $("description").textContent=h.desc;
+ $("traits").textContent=h.traits;
+ show("result");
+}
+$("begin").addEventListener("click",()=>{current=0;chosen=[];show("quiz");render()});
+$("back").addEventListener("click",()=>{if(current>0){current--;render()}});
+$("again").addEventListener("click",()=>{current=0;chosen=[];show("welcome")});
+$("share").addEventListener("click",async()=>{
+ const text=`I was sorted into ${$("houseName").textContent}! Discover your house in The Sorting Ceremony.`;
+ try{if(navigator.share)await navigator.share({title:"My Sorting Hat result",text});else{await navigator.clipboard.writeText(text);$("share").textContent="Result copied!"}}catch(e){}
+});
+</script>
+</body>
+</html>
